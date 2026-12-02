@@ -223,7 +223,7 @@ POST   /matches/:id/edit      Corrige o placar (marca como finalizada e ajusta v
 POST   /matches/:id/court     Troca a quadra
 POST   /matches/:id/category  Troca a categoria
 POST   /matches/:id/set-teams Troca as duplas
-POST   /matches/:id/set-time  Define o horário (scheduledTime)
+POST   /matches/:id/set-time  Define o horário (scheduledTime, ex.: "Sex 19:00", "Sáb 09:30", "09:30")
 PUT    /matches/:id/position  Define a ordem (position)
 DELETE /matches/:id           Exclui a partida
 ```
@@ -403,7 +403,7 @@ A fonte da verdade é `server/prisma/schema.prisma`. Resumo dos models:
 - [x] Iniciar / Finalizar partidas, com avanço automático do vencedor na chave (e do perdedor da semi para o 3º lugar)
 - [x] Pontuar (+ 1 ponto por dupla) e desfazer último ponto (undo)
 - [x] Corrigir o placar de partidas já finalizadas
-- [x] Horário (dia + hora) por partida
+- [x] Horário (dia + hora) por partida; dias Sex, Sáb e Dom, e a lista completa ordena Sexta → Sábado → Domingo
 - [x] Chamada de jogos na TV com som, próxima partida e chamadas avulsas (atualização a cada 3s, sem WebSocket)
 - [x] Impressão das chaves de uma categoria (grupos, previsão final e chave final) em A4 retrato, com no máximo 2 caixas por linha
 - [x] Arquivados: pastas com cópia congelada dos torneios
