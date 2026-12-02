@@ -128,14 +128,21 @@ function catTagStyle(cat) {
   if (l.startsWith('mist'))     return 'bg-amber-100 text-amber-700'
   return 'bg-purple-100 text-purple-700'
 }
-// Parses "Sáb 09:30" → { day: 'Sáb', time: '09:30' } or "09:30" → { day: '', time: '09:30' }
+const SCHED_DAYS = ['Sex', 'Sáb', 'Dom']
+
+// Parses "Sáb 09:30" → { day: 'Sáb', time: '09:30' }, "Sáb" → { day: 'Sáb', time: '' }
+// or "09:30" → { day: '', time: '09:30' }
 function parseST(st) {
   if (!st) return { day: '', time: '' }
   const s = st.trim()
-  if (s.startsWith('Sáb ') || s.startsWith('Dom ')) return { day: s.slice(0, 3), time: s.slice(4) }
-  return { day: '', time: s }
+  const day = SCHED_DAYS.find(d => s === d || s.startsWith(`${d} `))
+  return day ? { day, time: s.slice(day.length).trim() } : { day: '', time: s }
 }
-function stDayOrder(st) { return st?.startsWith('Dom') ? 1 : 0 }
+// Sexta → Sábado (partida sem dia fica junto do Sábado) → Domingo
+function stDayOrder(st) {
+  const { day } = parseST(st)
+  return day === 'Sex' ? 0 : day === 'Dom' ? 2 : 1
+}
 
 const ROUND_ORDER  = ['oitavas', 'quartas', 'semi', 'final', 'terceiro lugar']
 const ROUND_LABELS = {
@@ -2175,7 +2182,7 @@ function ChavesMatchRow({ match, onAction, showContext, courts = [], card = fals
             {courts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <div className="flex items-center rounded-lg border border-gray-300 overflow-hidden">
-            {['Sáb', 'Dom'].map(d => (
+            {SCHED_DAYS.map(d => (
               <button key={d} onClick={() => {
                 const nd = d === schedDay ? '' : d
                 setSchedDay(nd)
@@ -2230,7 +2237,7 @@ function ChavesMatchRow({ match, onAction, showContext, courts = [], card = fals
         <span className="text-xs bg-blue-50 text-blue-700 font-semibold px-1.5 py-0.5 rounded-lg border border-blue-200 shrink-0">{match.court.name}</span>
       ) : null}
       <div className="flex items-center rounded-lg border border-gray-200 overflow-hidden shrink-0">
-        {['Sáb', 'Dom'].map(d => (
+        {SCHED_DAYS.map(d => (
           <button key={d} onClick={() => {
             const nd = d === schedDay ? '' : d
             setSchedDay(nd)
